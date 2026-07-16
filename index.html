@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Controle de Equipamentos</title>
+<style>
+  :root {
+    --azul:   #1F3864;
+    --azul2:  #2E75B6;
+    --azul3:  #D6E4F0;
+    --verde:  #375623;
+    --verde2: #4CAF50;
+    --verde3: #D9EAD3;
+    --verm:   #C00000;
+    --verm2:  #FCE4D6;
+    --amar:   #F59E0B;
+    --amar2:  #FFF9C4;
+    --cinza:  #F5F7FA;
+    --borda:  #E2E8F0;
+    --texto:  #1E293B;
+    --sub:    #64748B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--cinza); color: var(--texto); min-height: 100vh; }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, var(--azul) 0%, var(--azul2) 100%);
+    color: #fff; padding: 18px 32px; display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.25);
+  }
+  header svg { width:36px; height:36px; flex-shrink:0; }
+  header h1  { font-size: 1.4rem; font-weight: 700; letter-spacing: .5px; }
+  header p   { font-size: .8rem; opacity: .8; margin-top: 2px; }
+
+  /* ── LAYOUT ── */
+  .shell { max-width: 1100px; margin: 0 auto; padding: 28px 20px; }
+
+  /* ── CARDS ── */
+  .cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 28px; }
+  .card  {
+    background: #fff; border-radius: 12px; padding: 20px 24px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.08); display: flex; align-items: center; gap: 16px;
+    border-left: 5px solid var(--azul2);
+  }
+  .card.verde  { border-left-color: var(--verde2); }
+  .card.verm   { border-left-color: var(--verm); }
+  .card-icon   { font-size: 2rem; line-height:1; }
+  .card-val    { font-size: 2.2rem; font-weight: 800; line-height: 1; }
+  .card-label  { font-size: .75rem; color: var(--sub); text-transform: uppercase; letter-spacing: .5px; margin-top: 3px; }
+
+  /* ── TABS ── */
+  .tabs        { display: flex; gap: 4px; margin-bottom: 20px; background:#fff; border-radius:10px; padding:4px; box-shadow:0 1px 4px rgba(0,0,0,.08); width:fit-content; }
+  .tab         { padding: 9px 22px; border-radius: 8px; cursor: pointer; font-size: .88rem; font-weight: 600; color: var(--sub); border: none; background: transparent; transition: all .18s; }
+  .tab.active  { background: var(--azul2); color: #fff; box-shadow: 0 2px 6px rgba(46,117,182,.35); }
+  .tab:hover:not(.active) { background: var(--azul3); color: var(--azul); }
+
+  /* ── PAINEL ── */
+  .panel { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); overflow: hidden; }
+  .panel-header { background: var(--azul); color:#fff; padding:14px 24px; font-weight:700; font-size:.95rem; display:flex; align-items:center; gap:8px; }
+
+  /* ── FORM ── */
+  .form-grid   { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; padding: 24px; }
+  .form-full   { grid-column: 1/-1; }
+  label        { display:block; font-size:.78rem; font-weight:700; color:var(--sub); text-transform:uppercase; letter-spacing:.4px; margin-bottom:5px; }
+  input, select, textarea {
+    width:100%; padding:9px 12px; border:1.5px solid var(--borda); border-radius:8px;
+    font-size:.92rem; color:var(--texto); background:#fff; outline:none; transition: border .18s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--azul2); box-shadow: 0 0 0 3px rgba(46,117,182,.12); }
+  textarea { resize: vertical; min-height: 64px; }
+
+  .btn         { padding:10px 22px; border:none; border-radius:8px; font-size:.9rem; font-weight:700; cursor:pointer; transition: all .18s; }
+  .btn-primary { background: var(--azul2); color:#fff; }
+  .btn-primary:hover { background: var(--azul); }
+  .btn-success { background: var(--verde2); color:#fff; }
+  .btn-success:hover { background: var(--verde); }
+  .btn-danger  { background: var(--verm); color:#fff; font-size:.8rem; padding:6px 14px; }
+  .btn-warn    { background: var(--amar); color:#fff; font-size:.8rem; padding:6px 14px; }
+  .btn-sm      { font-size:.78rem; padding:5px 12px; border-radius:6px; border:none; cursor:pointer; font-weight:600; transition:all .18s; }
+  .btn-devolver { background: var(--verde3); color: var(--verde); }
+  .btn-devolver:hover { background: var(--verde2); color:#fff; }
+  .btn-extraviar { background: var(--verm2); color: var(--verm); }
+  .btn-extraviar:hover { background: var(--verm); color:#fff; }
+  .btn-del     { background: #FEE2E2; color:#B91C1C; }
+  .btn-del:hover { background: #B91C1C; color:#fff; }
+
+  .form-actions { padding: 0 24px 24px; display:flex; gap:10px; justify-content:flex-end; }
+
+  /* ── TABELA ── */
+  .tbl-wrap { overflow-x: auto; }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  th { background: var(--azul3); color: var(--azul); font-weight:700; font-size:.75rem; text-transform:uppercase; letter-spacing:.4px; padding:11px 14px; text-align:left; white-space:nowrap; }
+  td { padding:10px 14px; border-bottom:1px solid var(--borda); vertical-align:middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--cinza); }
+  tr.ret  td { background: #FFFBEB; }
+  tr.dev  td { background: #F0FDF4; }
+  tr.ext  td { background: #FEF2F2; }
+  tr.ret:hover td { background: #FEF9C3; }
+  tr.dev:hover td { background: #DCFCE7; }
+  tr.ext:hover td { background: #FEE2E2; }
+
+  .badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:.75rem; font-weight:700; }
+  .badge-ret { background: var(--amar2); color: #92400E; }
+  .badge-dev { background: var(--verde3); color: var(--verde); }
+  .badge-ext { background: var(--verm2); color: var(--verm); }
+
+  .empty { text-align:center; padding:48px 20px; color:var(--sub); }
+  .empty svg { width:48px; height:48px; opacity:.3; margin-bottom:12px; }
+
+  /* ── SEARCH ── */
+  .search-bar { padding:16px 24px; display:flex; gap:10px; align-items:center; border-bottom:1px solid var(--borda); }
+  .search-bar input { max-width:280px; }
+  .search-bar select { max-width:160px; }
+  .filter-count { font-size:.8rem; color:var(--sub); margin-left:auto; }
+
+  /* ── CADASTRO ── */
+  .eq-list { padding:20px 24px; display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
+  .eq-item { background:var(--cinza); border:1.5px solid var(--borda); border-radius:10px; padding:14px 16px; display:flex; justify-content:space-between; align-items:flex-start; }
+  .eq-name { font-weight:700; font-size:.9rem; }
+  .eq-pat  { font-size:.75rem; color:var(--sub); margin-top:2px; }
+
+  .modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:100; align-items:center; justify-content:center; }
+  .modal-bg.show { display:flex; }
+  .modal { background:#fff; border-radius:14px; padding:28px 32px; width:420px; max-width:94vw; box-shadow:0 8px 32px rgba(0,0,0,.18); }
+  .modal h2 { font-size:1.1rem; margin-bottom:18px; color:var(--azul); }
+  .modal .form-grid { padding:0; }
+  .modal .form-actions { padding:18px 0 0; }
+
+  .toast { position:fixed; bottom:24px; right:24px; background:var(--verde2); color:#fff; padding:12px 22px; border-radius:10px; font-weight:700; font-size:.9rem; box-shadow:0 4px 16px rgba(0,0,0,.18); opacity:0; transform:translateY(16px); transition:all .3s; z-index:200; }
+  .toast.show { opacity:1; transform:translateY(0); }
+  .toast.err  { background: var(--verm); }
+
+  @media(max-width:640px) {
+    .cards { grid-template-columns:1fr; }
+    .form-grid { grid-template-columns:1fr; }
+    header h1 { font-size:1.1rem; }
+    .tabs { width:100%; justify-content:stretch; }
+    .tab  { flex:1; text-align:center; padding:9px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="6" y="10" width="36" height="28" rx="4" fill="white" fill-opacity=".2" stroke="white" stroke-width="2"/>
+    <rect x="14" y="6" width="20" height="8" rx="2" fill="white" fill-opacity=".35" stroke="white" stroke-width="1.5"/>
+    <path d="M14 26l6 6 14-14" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div>
+    <h1>Controle de Equipamentos</h1>
+    <p>Retirada · Devolução · Inventário</p>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- CARDS -->
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">📤</div>
+      <div>
+        <div class="card-val" id="cnt-ret">0</div>
+        <div class="card-label">Retirados</div>
+      </div>
+    </div>
+    <div class="card verde">
+      <div class="card-icon">✅</div>
+      <div>
+        <div class="card-val" id="cnt-dev">0</div>
+        <div class="card-label">Devolvidos</div>
+      </div>
+    </div>
+    <div class="card verm">
+      <div class="card-icon">⚠️</div>
+      <div>
+        <div class="card-val" id="cnt-ext">0</div>
+        <div class="card-label">Extraviados</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('registros')">📋 Registros</button>
+    <button class="tab"        onclick="switchTab('novo')">➕ Nova Retirada</button>
+    <button class="tab"        onclick="switchTab('cadastro')">🗂️ Equipamentos</button>
+  </div>
+
+  <!-- ─── TAB: REGISTROS ─────────────────────────────────── -->
+  <div id="tab-registros" class="panel">
+    <div class="panel-header">
+      <span>📋</span> Histórico de Movimentações
+    </div>
+    <div class="search-bar">
+      <input id="busca" type="text" placeholder="Buscar por nome ou equipamento…" oninput="renderTabela()" />
+      <select id="filtro-status" onchange="renderTabela()">
+        <option value="">Todos os status</option>
+        <option value="Retirado">Retirado</option>
+        <option value="Devolvido">Devolvido</option>
+        <option value="Extraviado">Extraviado</option>
+      </select>
+      <span class="filter-count" id="filter-count"></span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Data Retirada</th>
+            <th>Responsável</th>
+            <th>Equipamento</th>
+            <th>Qtd</th>
+            <th>Status</th>
+            <th>Data Devolução</th>
+            <th>Observações</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty" id="empty-state" style="display:none">
+        <svg viewBox="0 0 48 48" fill="none"><rect x="8" y="8" width="32" height="32" rx="4" stroke="#94a3b8" stroke-width="2"/><path d="M16 24h16M16 32h10" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/><path d="M16 16h16" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/></svg>
+        <div>Nenhum registro encontrado.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── TAB: NOVA RETIRADA ─────────────────────────────── -->
+  <div id="tab-novo" class="panel" style="display:none">
+    <div class="panel-header"><span>➕</span> Registrar Nova Retirada</div>
+    <div class="form-grid">
+      <div>
+        <label>Responsável *</label>
+        <input id="f-resp" type="text" placeholder="Nome completo de quem retirou" />
+      </div>
+      <div>
+        <label>Data da Retirada *</label>
+        <input id="f-data" type="date" />
+      </div>
+      <div>
+        <label>Equipamento *</label>
+        <select id="f-equip">
+          <option value="">Selecione o equipamento…</option>
+        </select>
+      </div>
+      <div>
+        <label>Quantidade *</label>
+        <input id="f-qtd" type="number" min="1" value="1" />
+      </div>
+      <div class="form-full">
+        <label>Observações</label>
+        <textarea id="f-obs" placeholder="Ex: Levando para reunião externa, retorno previsto sexta-feira…"></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" onclick="salvarRetirada()">💾 Registrar Retirada</button>
+    </div>
+  </div>
+
+  <!-- ─── TAB: CADASTRO ──────────────────────────────────── -->
+  <div id="tab-cadastro" class="panel" style="display:none">
+    <div class="panel-header">
+      <span>🗂️</span> Cadastro de Equipamentos
+      <button class="btn btn-primary" style="margin-left:auto;padding:6px 16px;font-size:.82rem;" onclick="abrirModalEquip()">+ Adicionar</button>
+    </div>
+    <div class="eq-list" id="eq-list"></div>
+    <div class="empty" id="eq-empty" style="display:none;padding:40px">
+      <div>Nenhum equipamento cadastrado. Clique em "+ Adicionar" para começar.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MODAL: DEVOLUÇÃO ──────────────────────────────────── -->
+<div class="modal-bg" id="modal-dev">
+  <div class="modal">
+    <h2>✅ Registrar Devolução</h2>
+    <div class="form-grid">
+      <div class="form-full">
+        <label>Data de Devolução</label>
+        <input id="md-data" type="date" />
+      </div>
+      <div class="form-full">
+        <label>Observações</label>
+        <textarea id="md-obs" placeholder="Estado do equipamento, notas…"></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-success" onclick="confirmarDevolucao()">Confirmar Devolução</button>
+      <button class="btn" style="background:var(--borda);color:var(--sub);" onclick="fecharModal('modal-dev')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MODAL: EXTRAVIAR ─────────────────────────────────── -->
+<div class="modal-bg" id="modal-ext">
+  <div class="modal">
+    <h2>⚠️ Marcar como Extraviado</h2>
+    <div class="form-grid">
+      <div class="form-full">
+        <label>Motivo / Observação</label>
+        <textarea id="me-obs" placeholder="Descreva o que aconteceu…"></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-danger" onclick="confirmarExtravio()">Confirmar Extravio</button>
+      <button class="btn" style="background:var(--borda);color:var(--sub);" onclick="fecharModal('modal-ext')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MODAL: EQUIPAMENTO ───────────────────────────────── -->
+<div class="modal-bg" id="modal-equip">
+  <div class="modal">
+    <h2>🗂️ Adicionar Equipamento</h2>
+    <div class="form-grid">
+      <div class="form-full">
+        <label>Nome do Equipamento *</label>
+        <input id="me-nome" type="text" placeholder="Ex: Notebook Dell XPS 15" />
+      </div>
+      <div>
+        <label>Patrimônio / Série</label>
+        <input id="me-pat" type="text" placeholder="Ex: NB-001" />
+      </div>
+      <div>
+        <label>Localização Padrão</label>
+        <input id="me-loc" type="text" placeholder="Ex: TI / Sala 201" />
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" onclick="salvarEquipamento()">Salvar Equipamento</button>
+      <button class="btn" style="background:var(--borda);color:var(--sub);" onclick="fecharModal('modal-equip')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── ESTADO ──────────────────────────────────────────────────────────────────
+const STORE_REG = 'ctrl_registros';
+const STORE_EQ  = 'ctrl_equipamentos';
+
+function load(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; }
+}
+function save(key, val) {
+  localStorage.setItem(key, JSON.stringify(val));
+}
+
+let registros    = load(STORE_REG);
+let equipamentos = load(STORE_EQ);
+let idAtual      = null;  // registro em foco para modais
+
+// Seed de equipamentos iniciais
+if (equipamentos.length === 0) {
+  equipamentos = [
+    { id: uid(), nome: 'Notebook Dell XPS 15', patrimonio: 'NB-001', local: 'TI / Sala 201' },
+    { id: uid(), nome: 'Projetor Epson X39',   patrimonio: 'PR-002', local: 'Sala de Reuniões A' },
+    { id: uid(), nome: 'Câmera Sony A7 III',   patrimonio: 'CA-003', local: 'Mídias / Sala 105' },
+    { id: uid(), nome: 'Tablet iPad Pro 12',   patrimonio: 'TB-004', local: 'Recepção' },
+    { id: uid(), nome: 'Roteador TP-Link AC',  patrimonio: 'RT-005', local: 'Infraestrutura' },
+  ];
+  save(STORE_EQ, equipamentos);
+}
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+}
+
+// ── TABS ────────────────────────────────────────────────────────────────────
+const TABS = ['registros', 'novo', 'cadastro'];
+function switchTab(t) {
+  TABS.forEach(id => {
+    document.getElementById('tab-' + id).style.display = id === t ? 'block' : 'none';
+  });
+  document.querySelectorAll('.tab').forEach((el, i) => {
+    el.classList.toggle('active', ['registros','novo','cadastro'][i] === t);
+  });
+  if (t === 'registros') renderTabela();
+  if (t === 'novo')      preencherSelectEquip();
+  if (t === 'cadastro')  renderEquipamentos();
+}
+
+// ── COUNTERS ────────────────────────────────────────────────────────────────
+function atualizarContadores() {
+  document.getElementById('cnt-ret').textContent = registros.filter(r => r.status === 'Retirado').length;
+  document.getElementById('cnt-dev').textContent = registros.filter(r => r.status === 'Devolvido').length;
+  document.getElementById('cnt-ext').textContent = registros.filter(r => r.status === 'Extraviado').length;
+}
+
+// ── TABELA ──────────────────────────────────────────────────────────────────
+function renderTabela() {
+  const busca  = document.getElementById('busca').value.toLowerCase();
+  const status = document.getElementById('filtro-status').value;
+
+  let filtrados = registros.filter(r => {
+    const ok_s = !status || r.status === status;
+    const ok_b = !busca  || r.responsavel.toLowerCase().includes(busca) || r.equipamento.toLowerCase().includes(busca);
+    return ok_s && ok_b;
+  });
+
+  document.getElementById('filter-count').textContent =
+    filtrados.length + ' registro' + (filtrados.length !== 1 ? 's' : '');
+
+  const tbody = document.getElementById('tbody');
+  const empty = document.getElementById('empty-state');
+
+  if (filtrados.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  const badgeClass = { Retirado:'badge-ret', Devolvido:'badge-dev', Extraviado:'badge-ext' };
+  const rowClass   = { Retirado:'ret', Devolvido:'dev', Extraviado:'ext' };
+
+  tbody.innerHTML = [...filtrados].reverse().map((r, i) => {
+    const idx    = filtrados.length - i;
+    const bc     = badgeClass[r.status] || '';
+    const rc     = rowClass[r.status]   || '';
+    const acoes  = r.status === 'Retirado'
+      ? `<button class="btn-sm btn-devolver"  onclick="abrirDevolucao('${r.id}')">Devolver</button>
+         <button class="btn-sm btn-extraviar" onclick="abrirExtravio('${r.id}')">Extraviado</button>`
+      : `<span style="color:var(--sub);font-size:.78rem;">—</span>`;
+    return `<tr class="${rc}">
+      <td style="font-weight:700;color:var(--sub)">${idx}</td>
+      <td>${r.dataRetirada || '—'}</td>
+      <td><strong>${esc(r.responsavel)}</strong></td>
+      <td>${esc(r.equipamento)}</td>
+      <td style="text-align:center">${r.quantidade}</td>
+      <td><span class="badge ${bc}">${r.status}</span></td>
+      <td>${r.dataDevolucao || '—'}</td>
+      <td style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(r.obs||'')}">${esc(r.obs||'—')}</td>
+      <td style="white-space:nowrap;display:flex;gap:6px;align-items:center">${acoes}
+        <button class="btn-sm btn-del" onclick="excluirRegistro('${r.id}')" title="Excluir">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── NOVA RETIRADA ────────────────────────────────────────────────────────────
+function preencherSelectEquip() {
+  const sel = document.getElementById('f-equip');
+  sel.innerHTML = '<option value="">Selecione o equipamento…</option>' +
+    equipamentos.map(e => `<option value="${esc(e.nome)}">${esc(e.nome)}</option>`).join('');
+  // data padrão = hoje
+  const hoje = new Date().toISOString().slice(0,10);
+  document.getElementById('f-data').value = hoje;
+}
+
+function salvarRetirada() {
+  const resp  = document.getElementById('f-resp').value.trim();
+  const data  = document.getElementById('f-data').value;
+  const equip = document.getElementById('f-equip').value;
+  const qtd   = parseInt(document.getElementById('f-qtd').value) || 1;
+  const obs   = document.getElementById('f-obs').value.trim();
+
+  if (!resp || !equip) { toast('Preencha Responsável e Equipamento.', true); return; }
+
+  const reg = {
+    id: uid(), responsavel: resp, dataRetirada: fmtData(data),
+    equipamento: equip, quantidade: qtd, status: 'Retirado',
+    dataDevolucao: null, obs, createdAt: Date.now()
+  };
+  registros.push(reg);
+  save(STORE_REG, registros);
+  atualizarContadores();
+
+  // limpar
+  document.getElementById('f-resp').value = '';
+  document.getElementById('f-obs').value  = '';
+  document.getElementById('f-equip').value = '';
+  document.getElementById('f-qtd').value  = 1;
+
+  toast('Retirada registrada com sucesso!');
+  switchTab('registros');
+}
+
+// ── DEVOLUÇÃO ────────────────────────────────────────────────────────────────
+function abrirDevolucao(id) {
+  idAtual = id;
+  document.getElementById('md-data').value = new Date().toISOString().slice(0,10);
+  document.getElementById('md-obs').value  = '';
+  document.getElementById('modal-dev').classList.add('show');
+}
+
+function confirmarDevolucao() {
+  const r = registros.find(x => x.id === idAtual);
+  if (!r) return;
+  r.status        = 'Devolvido';
+  r.dataDevolucao = fmtData(document.getElementById('md-data').value);
+  r.obs           = (r.obs ? r.obs + ' | ' : '') + (document.getElementById('md-obs').value.trim() || '');
+  save(STORE_REG, registros);
+  atualizarContadores();
+  renderTabela();
+  fecharModal('modal-dev');
+  toast('Devolução registrada!');
+}
+
+// ── EXTRAVIO ─────────────────────────────────────────────────────────────────
+function abrirExtravio(id) {
+  idAtual = id;
+  document.getElementById('me-obs').value = '';
+  document.getElementById('modal-ext').classList.add('show');
+}
+
+function confirmarExtravio() {
+  const r = registros.find(x => x.id === idAtual);
+  if (!r) return;
+  r.status = 'Extraviado';
+  const motivo = document.getElementById('me-obs').value.trim();
+  r.obs = (r.obs ? r.obs + ' | ' : '') + (motivo || 'Extraviado');
+  save(STORE_REG, registros);
+  atualizarContadores();
+  renderTabela();
+  fecharModal('modal-ext');
+  toast('Extravio registrado.', true);
+}
+
+// ── EXCLUIR ──────────────────────────────────────────────────────────────────
+function excluirRegistro(id) {
+  if (!confirm('Excluir este registro permanentemente?')) return;
+  registros = registros.filter(r => r.id !== id);
+  save(STORE_REG, registros);
+  atualizarContadores();
+  renderTabela();
+  toast('Registro excluído.');
+}
+
+// ── EQUIPAMENTOS ─────────────────────────────────────────────────────────────
+function renderEquipamentos() {
+  const list  = document.getElementById('eq-list');
+  const empty = document.getElementById('eq-empty');
+  if (equipamentos.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  list.innerHTML = equipamentos.map(e => `
+    <div class="eq-item">
+      <div>
+        <div class="eq-name">${esc(e.nome)}</div>
+        <div class="eq-pat">${e.patrimonio ? '📎 ' + esc(e.patrimonio) : ''} ${e.local ? ' · 📍 ' + esc(e.local) : ''}</div>
+      </div>
+      <button class="btn-sm btn-del" onclick="excluirEquip('${e.id}')" title="Remover">✕</button>
+    </div>`).join('');
+}
+
+function abrirModalEquip() {
+  document.getElementById('me-nome').value = '';
+  document.getElementById('me-pat').value  = '';
+  document.getElementById('me-loc').value  = '';
+  document.getElementById('modal-equip').classList.add('show');
+  setTimeout(() => document.getElementById('me-nome').focus(), 100);
+}
+
+function salvarEquipamento() {
+  const nome = document.getElementById('me-nome').value.trim();
+  if (!nome) { toast('Informe o nome do equipamento.', true); return; }
+  equipamentos.push({ id: uid(), nome, patrimonio: document.getElementById('me-pat').value.trim(), local: document.getElementById('me-loc').value.trim() });
+  save(STORE_EQ, equipamentos);
+  renderEquipamentos();
+  fecharModal('modal-equip');
+  toast('Equipamento adicionado!');
+}
+
+function excluirEquip(id) {
+  if (!confirm('Remover equipamento do cadastro?')) return;
+  equipamentos = equipamentos.filter(e => e.id !== id);
+  save(STORE_EQ, equipamentos);
+  renderEquipamentos();
+  toast('Equipamento removido.');
+}
+
+// ── UTILITÁRIOS ──────────────────────────────────────────────────────────────
+function fecharModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+document.querySelectorAll('.modal-bg').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); });
+});
+
+let toastTimer;
+function toast(msg, err = false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className   = 'toast show' + (err ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+function fmtData(iso) {
+  if (!iso) return '';
+  const [y,m,d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+atualizarContadores();
+renderTabela();
+</script>
+</body>
+</html>
